@@ -1,0 +1,37 @@
+services:
+  # Backend
+  - type: web
+    name: online-lms-backend
+    runtime: docker
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: online-lms-db
+          property: connectionString
+      - key: DATABASE_DRIVER
+        value: org.postgresql.Driver
+      - key: DATABASE_DIALECT
+        value: org.hibernate.dialect.PostgreSQLDialect
+      - key: APPLICATION_SECURITY_JWT_SECRET_KEY
+        generateValue: true
+      - key: APPLICATION_CORS_ALLOWED_ORIGINS
+        value: https://your-frontend-url.onrender.com
+
+  # Frontend
+  - type: web
+    name: online-lms-frontend
+    runtime: static
+    plan: free
+    buildCommand: cd frontend && npm install && npm run build
+    staticPublishPath: frontend/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: online-lms-backend
+          property: host
+
+databases:
+  - name: online-lms-db
+    plan: free
